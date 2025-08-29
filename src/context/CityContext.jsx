@@ -97,6 +97,8 @@ function CityProvider({ children }) {
       const data = await res.json();
       const cityList = [...cities, data];
       dispatch({ type: "cities/created", payload: cityList });
+      
+      dispatch({ type: "cities/fetch-single", payload: data });
     } catch (error) {
       dispatch({ type: "rejected", payload: "Error while creating city" });
     } finally {
@@ -115,7 +117,7 @@ function CityProvider({ children }) {
     } catch (error) {
       dispatch({ type: "rejected", payload: "Error while deleting city" });
     } finally {
-     dispatch({ type: "loading", payload: false });
+      dispatch({ type: "loading", payload: false });
     }
   }
 
