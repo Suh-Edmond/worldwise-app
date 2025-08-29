@@ -1,20 +1,29 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./Map.module.css";
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { useEffect, useState } from "react";
 import useCity from "../../context/useCity";
 import { useGeolocation } from "../../hooks/useGeoLocation";
 import ButtonBack from "../button/ButtonBack";
 import { useUrlPosition } from "../../hooks/useUrlPosition";
 const Map = () => {
-   
   const { cities } = useCity();
   const [mapPosition, setMapPosition] = useState([40, 0]);
-  const [mapLat, mapLng] =  useUrlPosition()
- 
-  
-  const {isLoading:isLoadingPosition, position:geoLocationPosition, getPosition}  = useGeolocation()
-  
+  const [mapLat, mapLng] = useUrlPosition();
+
+  const {
+    isLoading: isLoadingPosition,
+    position: geoLocationPosition,
+    getPosition,
+  } = useGeolocation();
+
   useEffect(
     function () {
       if (mapLat && mapLng) setMapPosition([mapLat, mapLng]);
@@ -22,11 +31,14 @@ const Map = () => {
     [mapLat, mapLng]
   );
 
-  useEffect(function() {
-    if(geoLocationPosition){
-      setMapPosition([geoLocationPosition.lat, geoLocationPosition.lng])
-    }
-  }, [geoLocationPosition])
+  useEffect(
+    function () {
+      if (geoLocationPosition) {
+        setMapPosition([geoLocationPosition.lat, geoLocationPosition.lng]);
+      }
+    },
+    [geoLocationPosition]
+  );
 
   return (
     <div className={styles.mapContainer}>
@@ -49,9 +61,9 @@ const Map = () => {
           <>
             <Marker
               position={[city.position.lat, city.position.lng]}
-               key={city.cityName}
+              key={city.id}
             >
-              <Popup>
+              <Popup >
                 <span>{city.emoji}</span>
                 <span>{city.cityName}</span>
               </Popup>
@@ -73,10 +85,10 @@ function ChangeCenter({ position }) {
 function DetectClick() {
   const navigate = useNavigate();
   useMapEvents({
-    click:(e) =>  { 
-      navigate(`form?lat=${e.latlng.lat}&lng=${e.latlng.lng}`)
-    }
-  })
+    click: (e) => {
+      navigate(`form?lat=${e.latlng.lat}&lng=${e.latlng.lng}`);
+    },
+  });
 }
 
 export default Map;

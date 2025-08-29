@@ -1,24 +1,70 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useReducer } from "react";
 
 const CityContext = createContext();
 
 const BASE_URL = "http://localhost:8000";
+
+const initialState = {
+  cities: [],
+  isLoading: false,
+  currentCity: {},
+  error: "",
+};
+function reducer(state, action) {
+  switch (action.type) {
+    case "loading":
+      return {
+        ...state,
+        isLoading: action.payload,
+      };
+    case "cities/loaded":
+      return {
+        ...state,
+        isLoading: false,
+        cities: action.payload,
+      };
+    case "cities/created":
+      return {
+        ...state,
+        cities: action.payload,
+      };
+    case "cities/fetch-single":
+      return {
+        ...state,
+        currentCity: action.payload,
+      };
+    case "cities/deleted":
+      return {
+        ...state,
+        cities: action.payload,
+      };
+    case "rejected":
+      return {
+        ...state,
+        error: action.payload,
+      };
+    default:
+      return "Invalid action ";
+  }
+}
+
 function CityProvider({ children }) {
-  const [cities, setCities] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [currentCity, setCurrentCity] = useState({});
+  const [{ cities, isLoading, currentCity }, dispatch] = useReducer(
+    reducer,
+    initialState
+  );
 
   useEffect(function () {
     async function fetchCities() {
-      setIsLoading(true);
+      dispatch({ type: "loading", payload: true });
       try {
         const res = await fetch(`${BASE_URL}/cities`);
         const data = await res.json();
-        setCities(data);
+        dispatch({ type: "cities/loaded", payload: data });
       } catch (error) {
-        alert("Error while fetching cities");
+        dispatch({ type: "rejected", payload: "Error while fetching cities" });
       } finally {
-        setIsLoading(false);
+        dispatch({ type: "loading", payload: false });
       }
     }
 
@@ -26,20 +72,20 @@ function CityProvider({ children }) {
   }, []);
 
   async function getCity(id) {
-    setIsLoading(true);
+    dispatch({ type: "loading", payload: true });
     try {
       const res = await fetch(`${BASE_URL}/cities/${id}`);
       const data = await res.json();
-      setCurrentCity(data);
+      dispatch({ type: "cities/fetch-single", payload: data });
     } catch (error) {
-      alert("Error while fetching cities");
+      dispatch({ type: "rejected", payload: "Error while fetching city" });
     } finally {
-      setIsLoading(false);
+      dispatch({ type: "loading", payload: false });
     }
   }
 
   async function createCity(city) {
-    setIsLoading(true);
+    dispatch({ type: "loading", payload: true });
     try {
       const res = await fetch(`${BASE_URL}/cities`, {
         method: "POST",
@@ -49,27 +95,27 @@ function CityProvider({ children }) {
         },
       });
       const data = await res.json();
-      setCities([...cities, data]);
+      const cityList = [...cities, data];
+      dispatch({ type: "cities/created", payload: cityList });
     } catch (error) {
-      alert("Error while creating cities");
+      dispatch({ type: "rejected", payload: "Error while creating city" });
     } finally {
-      setIsLoading(false);
+      dispatch({ type: "loading", payload: false });
     }
   }
 
   async function deleteCity(id) {
-    setIsLoading(true);
+    dispatch({ type: "loading", payload: true });
     try {
       await fetch(`${BASE_URL}/cities/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
       });
       const filteredCity = cities.filter((e) => e.id !== id);
-
-      setCities(filteredCity);
+      dispatch({ type: "cities/created", payload: filteredCity });
     } catch (error) {
-      alert("Error while deleting cities");
+      dispatch({ type: "rejected", payload: "Error while deleting city" });
     } finally {
-      setIsLoading(false);
+     dispatch({ type: "loading", payload: false });
     }
   }
 
@@ -79,8 +125,6 @@ function CityProvider({ children }) {
         cities,
         isLoading,
         currentCity,
-        setCities,
-        setIsLoading,
         getCity,
         deleteCity,
         createCity,
